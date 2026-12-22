@@ -20,3 +20,19 @@ sudo rm -r /opt/estado-api /etc/systemd/system/estado-api.service
 sudo userdel estado
 sudo systemctl daemon-reload
 ```
+
+## Estructura
+
+- `playbook.yml`: aplica el rol a los servidores del inventario.
+- `roles/estado_api/`: tareas, handlers, variables por defecto, plantilla y código de la API.
+- `tests/`: prueba de la API con pytest.
+- `Dockerfile`: la misma API en un contenedor sin root.
+
+GitHub Actions revisa con `ansible-lint`, prueba la API, ejecuta el playbook dos veces y construye el contenedor.
+
+## Contenedor
+
+```bash
+docker build -t estado-api .
+docker run --rm -p 8080:8080 estado-api
+```

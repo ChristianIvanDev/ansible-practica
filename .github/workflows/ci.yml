@@ -3,13 +3,24 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  playbook:
+  revisar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: ansible-playbook --version
-      - name: Revisar sintaxis
-        run: ansible-playbook -i inventory.ini playbook.yml --syntax-check
+      - name: Instalar herramientas
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install ansible-lint pytest httpx -r roles/estado_api/files/requirements.txt
+      - name: ansible-lint
+        run: /tmp/venv/bin/ansible-lint playbook.yml
+      - name: Prueba de la API
+        run: PYTHONPATH=roles/estado_api/files /tmp/venv/bin/pytest -q tests
+
+  playbook:
+    needs: revisar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: Primera ejecución
         run: ansible-playbook -i inventory.ini playbook.yml
       - name: Segunda ejecución sin cambios (idempotencia)
@@ -18,3 +29,18 @@ jobs:
           grep -Eq 'changed=0 ' salida.txt
       - name: Probar la API
         run: curl --fail http://127.0.0.1:8000/salud
+
+  contenedor:
+    needs: revisar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir la imagen
+        run: docker build -t estado-api .
+      - name: Arrancar con un usuario arbitrario, como en OpenShift
+        run: docker run -d --name api --user 123456:0 -p 8080:8080 estado-api
+      - name: Probar la API
+        run: curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:8080/salud
+      - name: Ver registros
+        if: always()
+        run: docker logs api

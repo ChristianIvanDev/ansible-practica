@@ -1,0 +1,5 @@
+---
+estado_api_dir: /opt/estado-api
+estado_api_user: estado
+estado_api_port: 8000
+estado_api_mensaje: "Desplegado con Ansible"
