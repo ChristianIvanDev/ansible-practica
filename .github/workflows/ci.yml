@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pipx install --force ansible-core
+      - run: ansible-playbook --version
       - name: Revisar sintaxis
         run: ansible-playbook -i inventory.ini playbook.yml --syntax-check
       - name: Primera ejecución
