@@ -1,0 +1,20 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  playbook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install --force ansible-core
+      - name: Revisar sintaxis
+        run: ansible-playbook -i inventory.ini playbook.yml --syntax-check
+      - name: Primera ejecución
+        run: ansible-playbook -i inventory.ini playbook.yml
+      - name: Segunda ejecución sin cambios (idempotencia)
+        run: |
+          ansible-playbook -i inventory.ini playbook.yml | tee salida.txt
+          grep -Eq 'changed=0 ' salida.txt
+      - name: Probar la API
+        run: curl --fail http://127.0.0.1:8000/salud

@@ -1,0 +1,13 @@
+[Unit]
+Description=API de estado
+After=network.target
+
+[Service]
+User={{ app_user }}
+WorkingDirectory={{ app_dir }}
+Environment="MENSAJE={{ mensaje }}"
+ExecStart={{ app_dir }}/venv/bin/uvicorn main:app --host 127.0.0.1 --port {{ app_port }}
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
